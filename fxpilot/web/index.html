@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vynoriq FX Pilot</title>
+<link rel="icon" href="/web/logo.svg">
+<style>
+:root{--bg:#060a0d;--p:#0c1317;--p2:#101b20;--ln:#1c2b31;--a:#10b981;--b:#0ea5e9;--g:#34d399;--r:#f87171;--y:#fbbf24;--tx:#e6eef0;--mu:#8aa0a7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 'Segoe UI',Inter,system-ui,sans-serif}
+header{display:flex;align-items:center;gap:12px;padding:14px 26px;border-bottom:1px solid var(--ln);background:#081014;position:sticky;top:0;z-index:5;flex-wrap:wrap}
+header img{width:34px;height:34px}header b{font-size:17px}.tabs{display:flex;gap:6px;margin-left:18px;flex-wrap:wrap}
+.tab{background:none;border:1px solid transparent;color:#b5c6cb;padding:8px 14px;border-radius:10px;font:inherit;font-weight:700;cursor:pointer}
+.tab.on{color:var(--a);border-color:rgba(16,185,129,.35);background:rgba(16,185,129,.08)}
+.state{margin-left:auto;display:flex;gap:8px;align-items:center}
+.pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:800;background:#16252b}.pill.ok{background:var(--g);color:#032}.pill.bad{background:var(--r);color:#300}.pill.warn{background:var(--y);color:#320}
+main{max-width:1300px;margin:0 auto;padding:22px 20px}
+.banner{padding:10px 14px;border-radius:12px;border:1px solid rgba(251,191,36,.4);background:rgba(251,191,36,.08);color:#fde68a;margin-bottom:16px}
+.grid{display:grid;gap:14px}.k{grid-template-columns:repeat(6,1fr)}.g2{grid-template-columns:1.5fr 1fr}
+@media(max-width:1000px){.k{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:1fr}}@media(max-width:560px){.k{grid-template-columns:repeat(2,1fr)}}
+.card{background:linear-gradient(160deg,var(--p2),var(--p));border:1px solid var(--ln);border-radius:16px;padding:16px;min-width:0}
+h2{margin:0 0 12px;font-size:15px}.mu{color:var(--mu)}.small{font-size:12px}
+.kpi .l{color:var(--mu);font-size:12px}.kpi .n{font-size:24px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums}
+.up{color:var(--g)}.dn{color:var(--r)}
+.btn{background:linear-gradient(135deg,var(--a),var(--b));color:#021;border:0;border-radius:10px;padding:9px 15px;font:inherit;font-weight:800;cursor:pointer}
+.btn.s{background:#16252b;color:var(--tx)}.btn.r{background:var(--r);color:#200}.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--ln);white-space:nowrap}th{color:var(--mu);font-weight:600}
+.tw{overflow-x:auto}
+.chk{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--ln)}.chk:last-child{border:0}.dot{width:10px;height:10px;border-radius:50%;margin-top:5px;flex:none}
+.dot.t{background:var(--g)}.dot.f{background:var(--r)}.dot.n{background:var(--y)}
+label{display:block;color:var(--mu);font-size:12px;margin:10px 0 5px;font-weight:600}
+input,select{width:100%;padding:9px 11px;border-radius:10px;border:1px solid #23363d;background:#071014;color:#fff;font:inherit}
+.cb{display:flex;gap:8px;align-items:center;color:var(--tx)}.cb input{width:auto}
+.f3{display:grid;grid-template-columns:repeat(3,1fr);gap:0 12px}@media(max-width:700px){.f3{grid-template-columns:1fr 1fr}}
+.page{display:none}.page.on{display:block}
+#chart{width:100%;height:220px}
+.log{font:12px/1.5 Consolas,monospace;max-height:420px;overflow:auto}.log div{padding:3px 0;border-bottom:1px dashed #15232a}
+.job{padding:10px 14px;border-radius:12px;background:#0b1a1f;border:1px solid var(--ln);margin-bottom:14px}.bar{height:6px;border-radius:4px;background:#16252b;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--a);width:0}
+#toast{position:fixed;right:20px;bottom:20px;background:#16252b;border:1px solid var(--ln);padding:12px 16px;border-radius:12px;display:none;max-width:420px;z-index:20}
+.ins{padding:7px 0;border-bottom:1px solid var(--ln)}
+</style></head><body>
+<header><img src="/web/logo.svg" alt=""><b>FX Pilot</b>
+<nav class="tabs"><button class="tab on" data-p="dash">Dashboard</button><button class="tab" data-p="test">Backtest &amp; tune</button><button class="tab" data-p="set">Settings</button><button class="tab" data-p="log">Activity</button></nav>
+<div class="state"><span class="pill" id="feedPill"></span><span class="pill" id="runPill"></span></div></header>
+<main>
+<div class="banner" id="banner">Paper trading only. Every trade is simulated on this computer; nothing is ever sent to a broker. This is not financial advice.</div>
+<div class="job" id="job" hidden><b id="jobMsg"></b><div class="bar"><i id="jobBar"></i></div></div>
+
+<section class="page on" id="p-dash">
+  <div class="grid k" style="margin-bottom:14px">
+    <div class="card kpi"><div class="l">Balance</div><div class="n" id="kBal"></div></div>
+    <div class="card kpi"><div class="l">Equity</div><div class="n" id="kEq"></div></div>
+    <div class="card kpi"><div class="l">Today</div><div class="n" id="kDay"></div></div>
+    <div class="card kpi"><div class="l">Net since start</div><div class="n" id="kNet"></div></div>
+    <div class="card kpi"><div class="l">Win rate · trades</div><div class="n" id="kWin"></div></div>
+    <div class="card kpi"><div class="l">Safety floor</div><div class="n" id="kFloor"></div></div>
+  </div>
+  <div class="grid g2">
+    <div>
+      <div class="card" style="margin-bottom:14px"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Equity</h2>
+        <div class="row"><button class="btn" id="bStart">Start paper trading</button><button class="btn s" id="bStop">Stop</button></div></div>
+        <svg id="chart" viewBox="0 0 800 220" preserveAspectRatio="none"></svg></div>
+      <div class="card" style="margin-bottom:14px"><h2>Open paper trades</h2><div class="tw"><table><thead><tr><th>Symbol</th><th>Side</th><th>Lots</th><th>Entry</th><th>Price</th><th>SL</th><th>TP</th><th>P&amp;L</th><th>Strategy</th><th></th></tr></thead><tbody id="pos"></tbody></table></div></div>
+      <div class="card"><h2>Closed trades</h2><div class="tw"><table><thead><tr><th>Closed</th><th>Symbol</th><th>Side</th><th>Lots</th><th>Entry</th><th>Exit</th><th>Reason</th><th>R</th><th>P&amp;L</th></tr></thead><tbody id="closed"></tbody></table></div></div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:14px"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Ready?</h2><div class="row"><button class="btn s" id="bCheck">Check</button><button class="btn" id="bSafe">Safe setup + tune</button></div></div><div id="checks" class="mu small" style="margin-top:8px">Press Check.</div></div>
+      <div class="card" style="margin-bottom:14px"><h2>Guards</h2><div id="guards" class="small"></div><div class="row" style="margin-top:10px"><button class="btn s" id="bGuard">Reset guard</button><button class="btn r" id="bReset">Reset paper account</button></div></div>
+      <div class="card" style="margin-bottom:14px"><h2>What it learned</h2><div id="insights" class="small mu">Needs at least 8 closed trades per group.</div><div class="row" style="margin-top:10px"><button class="btn s" id="bLearn">Learn now</button><button class="btn s" id="bReview">AI review</button></div><div id="review" class="small" style="margin-top:10px"></div></div>
+      <div class="card"><h2>High-impact news (48 h)</h2><div id="news" class="small mu"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="p-test">
+  <div class="card" style="margin-bottom:14px"><h2>Backtest and auto-tune</h2>
+    <p class="mu small">Backtest runs the current settings over history. Auto-tune tries 10 strategy sets per symbol on the first 70% of history and keeps a set only if it is ALSO profitable on the unseen last 30%. A symbol with no such set is not traded.</p>
+    <div class="f3"><div><label>Symbols (empty = from settings)</label><input id="tSym" placeholder="EURUSD, GBPUSD"></div><div><label>Bars of history</label><input id="tBars" type="number" value="5000"></div><div><label>Timeframe</label><select id="tTf" class="tfSel"></select></div></div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="bBack">Run backtest</button><button class="btn s" id="bTune">Run auto-tune</button></div></div>
+  <div class="card"><h2>Results</h2><div class="tw"><table><thead><tr><th>Symbol</th><th>Trades</th><th>Win %</th><th>Profit factor</th><th>Expectancy (R)</th><th>Return %</th><th>Max DD %</th><th>Worst streak</th></tr></thead><tbody id="bt"></tbody></table></div>
+    <h2 style="margin-top:18px">Tuned profiles</h2><div class="tw"><table><thead><tr><th>Symbol</th><th>Trade?</th><th>Strategies</th><th>SL × ATR</th><th>TP × ATR</th><th>PF in-sample</th><th>PF unseen</th><th>Tuned</th></tr></thead><tbody id="prof"></tbody></table></div></div>
+</section>
+
+<section class="page" id="p-set">
+  <div class="grid g2">
+    <div class="card"><h2>Market and strategy</h2>
+      <div class="f3"><div><label>Price feed</label><select data-k="feed"><option value="demo">Demo market (made-up)</option><option value="mt5">MetaTrader 5</option></select></div>
+        <div><label>Timeframe</label><select data-k="timeframe" class="tfSel"></select></div><div><label>Engine</label><select data-k="engine"><option value="pro">PRO (4 strategies, guards)</option><option value="classic">Classic (EMA cross)</option></select></div></div>
+      <label>Symbols</label><input data-k="symbols" placeholder="EURUSD, GBPUSD, XAUUSD">
+      <label>Strategies (PRO)</label><div class="row" id="strats"></div>
+      <label>MT5 terminal path (optional, ends with terminal64.exe)</label><input data-k="mt5_path">
+      <div class="f3"><div><label>Check every (s)</label><input data-k="interval_sec" type="number"></div><div><label>Session start (UTC h)</label><input data-k="session_start" type="number"></div><div><label>Session end (UTC h)</label><input data-k="session_end" type="number"></div></div>
+      <label class="cb"><input type="checkbox" data-k="session_filter"> Only open trades inside the session</label>
+      <label class="cb"><input type="checkbox" data-k="news_filter"> No new trades around high-impact news</label>
+      <label class="cb"><input type="checkbox" data-k="auto_retune"> Re-tune automatically</label>
+      <label class="cb"><input type="checkbox" data-k="self_pause"> Pause a symbol + strategy that keeps losing</label>
+      <h2 style="margin-top:18px">AI review (optional)</h2>
+      <div class="f3"><div><label>AI</label><select data-k="ai"><option value="off">Off</option><option value="ollama">Ollama (local)</option><option value="openai">OpenAI-compatible</option></select></div><div><label>URL</label><input data-k="ai_url"></div><div><label>Model</label><input data-k="ai_model"></div></div>
+    </div>
+    <div class="card"><h2>Risk</h2>
+      <div class="f3"><div><label>Start balance</label><input data-k="start_balance" type="number"></div><div><label>Risk per trade %</label><input data-k="risk_pct" type="number" step="0.1"></div><div><label>Max open trades</label><input data-k="max_open" type="number"></div>
+        <div><label>Daily loss limit %</label><input data-k="daily_loss_pct" type="number" step="0.5"></div><div><label>Weekly loss limit %</label><input data-k="weekly_loss_pct" type="number" step="0.5"></div><div><label>Max drawdown %</label><input data-k="max_dd_pct" type="number" step="0.5"></div>
+        <div><label>Floor below start %</label><input data-k="floor_pct" type="number" step="0.5"></div><div><label>Lock share of profit %</label><input data-k="lock_pct" type="number"></div><div><label>Max trades per currency</label><input data-k="max_currency_exposure" type="number"></div>
+        <div><label>Stop × ATR</label><input data-k="sl_atr" type="number" step="0.1"></div><div><label>Target × ATR</label><input data-k="tp_atr" type="number" step="0.1"></div><div><label>Commission per lot</label><input data-k="commission_per_lot" type="number" step="0.5"></div></div>
+      <div class="row" style="margin-top:16px"><button class="btn" id="bSave">Save settings</button></div>
+      <p class="mu small">Files are kept in <code id="home"></code>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="p-log"><div class="card"><h2>Activity</h2><div class="log" id="log"></div></div></section>
+</main>
+<div id="toast"></div>
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const money = v => (v == null ? '—' : Number(v).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+const sgn = v => `<span class="${v > 0 ? 'up' : v < 0 ? 'dn' : ''}">${v > 0 ? '+' : ''}${money(v)}</span>`;
+const when = t => t ? new Date(t * 1000).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+let S = null, filled = false;
+async function api(p, b) { const r = await fetch(p, b === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-FXPilot': '1' }, body: JSON.stringify(b) }); const j = await r.json(); if (!r.ok) throw new Error(j.error || r.statusText); return j; }
+function toast(m, bad) { const t = $('#toast'); t.textContent = m; t.style.borderColor = bad ? 'var(--r)' : 'var(--ln)'; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 5000); }
+$$('.tab').forEach(t => t.onclick = () => { $$('.tab').forEach(x => x.classList.toggle('on', x === t)); $$('.page').forEach(p => p.classList.toggle('on', p.id === 'p-' + t.dataset.p)); });
+const act = (btn, path, body, after) => btn.onclick = async () => { btn.disabled = true; try { const r = await api(path, typeof body === 'function' ? body() : body); if (after) after(r); await load(); } catch (e) { toast(e.message, 1); } btn.disabled = false; };
+
+function chart(eq) {
+  const svg = $('#chart'); if (!eq || eq.length < 2) { svg.innerHTML = '<text x="400" y="115" fill="#8aa0a7" text-anchor="middle" font-size="14">The equity line appears after the first few minutes of paper trading.</text>'; return; }
+  const ys = eq.map(e => e.equity), lo = Math.min(...ys), hi = Math.max(...ys), span = hi - lo || 1;
+  const pts = eq.map((e, i) => `${(i / (eq.length - 1) * 800).toFixed(1)},${(210 - (e.equity - lo) / span * 195).toFixed(1)}`).join(' ');
+  const col = ys[ys.length - 1] >= ys[0] ? '#34d399' : '#f87171';
+  svg.innerHTML = `<polyline fill="none" stroke="${col}" stroke-width="2.5" points="${pts}"/><text x="6" y="16" fill="#8aa0a7" font-size="12">${money(hi)}</text><text x="6" y="214" fill="#8aa0a7" font-size="12">${money(lo)}</text>`;
+}
+function render() {
+  const s = S.summary, st = S.settings, pr = S.pro;
+  $('#feedPill').textContent = S.feed === 'demo' ? 'Demo market' : (S.connected ? 'MT5 connected' : 'MT5 not connected'); $('#feedPill').className = 'pill ' + (S.feed === 'demo' ? 'warn' : S.connected ? 'ok' : 'bad');
+  $('#runPill').textContent = S.running ? 'Running' : S.status.state === 'error' ? 'Error' : 'Stopped'; $('#runPill').className = 'pill ' + (S.running ? 'ok' : S.status.state === 'error' ? 'bad' : '');
+  $('#banner').innerHTML = (S.feed === 'demo' ? '<b>Demo market:</b> made-up prices for learning and testing. Results on it mean nothing for real markets. ' : '') + 'Paper trading only: every trade is simulated on this computer and nothing is ever sent to a broker. Not financial advice.';
+  $('#kBal').textContent = money(s.balance); $('#kEq').textContent = money(s.equity); $('#kDay').innerHTML = sgn(s.today_pnl); $('#kNet').innerHTML = sgn(s.net);
+  $('#kWin').textContent = `${s.win_rate}% · ${s.closed}`; $('#kFloor').textContent = pr.floor ? money(pr.floor) : '—';
+  chart(S.equity);
+  $('#pos').innerHTML = S.positions.length ? S.positions.map(p => `<tr><td>${esc(p.symbol)}</td><td>${p.side.toUpperCase()}</td><td>${p.lots}</td><td>${p.entry}</td><td>${p.price ?? ''}</td><td>${p.sl}</td><td>${p.tp}</td><td>${sgn(p.floating || 0)}</td><td title="${esc(p.reason || '')}">${esc(p.strategy || '')}</td><td><button class="btn s" data-close="${esc(p.id)}">Close</button></td></tr>`).join('') : '<tr><td colspan="10" class="mu">No open paper trades.</td></tr>';
+  $$('[data-close]').forEach(b => b.onclick = async () => { try { await api('/api/close', { id: b.dataset.close }); load(); } catch (e) { toast(e.message, 1); } });
+  $('#closed').innerHTML = S.closed.length ? S.closed.slice(0, 40).map(c => `<tr><td>${when(c.exit_time)}</td><td>${esc(c.symbol)}</td><td>${c.side.toUpperCase()}</td><td>${c.lots}</td><td>${c.entry}</td><td>${c.exit}</td><td>${esc(c.reason)}</td><td>${c.r ?? ''}</td><td>${sgn(c.pnl)}</td></tr>`).join('') : '<tr><td colspan="9" class="mu">None yet.</td></tr>';
+  const ck = S.checks; if (ck) $('#checks').innerHTML = ck.rows.map(r => `<div class="chk"><span class="dot ${r.ok === true ? 't' : r.ok === false ? 'f' : 'n'}"></span><div><b>${esc(r.title)}</b><div class="mu">${esc(r.detail)}</div></div></div>`).join('');
+  const halt = { floor: 'Stopped at the safety floor', dd: 'Stopped: max drawdown', day: 'Daily limit reached' }[pr.halt] || 'All clear';
+  $('#guards').innerHTML = `<div class="chk"><span class="dot ${pr.halt ? 'f' : 't'}"></span><div><b>${halt}</b><div class="mu">Peak equity ${money(pr.peak_equity)} · floor ${money(pr.floor)} · ${st.risk_pct}% per trade · daily ${st.daily_loss_pct}% · weekly ${st.weekly_loss_pct}% · max DD ${st.max_dd_pct}%</div></div></div>` +
+    Object.entries(pr.paused || {}).map(([k, v]) => `<div class="chk"><span class="dot n"></span><div><b>Paused: ${esc(k.replace('|', ' / '))}</b><div class="mu">${v.trades} trades, ${v.expectancy_r}R · <a href="#" data-un="${esc(k)}">resume</a></div></div></div>`).join('');
+  $$('[data-un]').forEach(a => a.onclick = async e => { e.preventDefault(); await api('/api/unpause', { key: a.dataset.un }); load(); });
+  $('#insights').innerHTML = pr.insights && pr.insights.length ? pr.insights.map(x => `<div class="ins"><b class="${x.good ? 'up' : 'dn'}">${esc(x.label)}</b> · ${x.trades} trades · ${x.expectancy_r}R · win ${x.win_rate}%</div>`).join('')
+    : (S.diary[0]?.lessons?.length ? S.diary[0].lessons.map(l => `<div class="ins">${esc(l)}</div>`).join('') : 'Needs at least 8 closed trades per group.');
+  const rv = S.reports.find(r => r.kind === 'review'); $('#review').innerHTML = rv ? `<b>${esc(rv.data.review.verdict)}</b>${(rv.data.review.problems || []).map(p => `<div class="ins dn">${esc(p)}</div>`).join('')}${(rv.data.review.setting_changes || []).map(p => `<div class="ins">${esc(p)}</div>`).join('')}<div class="mu">${esc(rv.data.review.risk_warning || '')}</div>` : '';
+  $('#news').innerHTML = S.news.length ? S.news.map(e => `<div class="ins"><b>${esc(e.cur)}</b> ${esc(e.title)} · ${when(e.t)}</div>`).join('') : (S.news_error ? 'Calendar offline: ' + esc(S.news_error) : 'Nothing big in the next 48 hours.');
+  const bt = S.reports.find(r => r.kind === 'backtest'); $('#bt').innerHTML = bt ? bt.data.results.map(r => r.error ? `<tr><td>${esc(r.symbol)}</td><td colspan="7" class="dn">${esc(r.error)}</td></tr>` : `<tr><td>${esc(r.symbol)}</td><td>${r.trades}</td><td>${r.win_rate}</td><td>${r.profit_factor}</td><td>${r.expectancy_r ?? ''}</td><td>${sgn(r.return_pct)}</td><td>${r.max_drawdown_pct}</td><td>${r.worst_losing_streak ?? ''}</td></tr>`).join('') : '<tr><td colspan="8" class="mu">Run a backtest.</td></tr>';
+  $('#prof').innerHTML = Object.values(S.profiles).length ? Object.values(S.profiles).map(p => `<tr><td>${esc(p.symbol)}</td><td>${p.trade ? '<span class="up">yes</span>' : '<span class="dn">no</span>'}</td><td>${esc((p.strategies || []).join(' + ') || p.why || '')}</td><td>${p.sl_atr ?? ''}</td><td>${p.tp_atr ?? ''}</td><td>${p.in_sample?.profit_factor ?? ''}</td><td>${p.out_sample?.profit_factor ?? ''}</td><td>${when(p.tuned_at)}</td></tr>`).join('') : '<tr><td colspan="8" class="mu">Run auto-tune.</td></tr>';
+  $('#log').innerHTML = S.log.map(l => `<div><span class="mu">${when(l.t)}</span> ${esc(l.msg)}</div>`).join('') || '<span class="mu">Nothing yet.</span>';
+  const j = S.job; $('#job').hidden = j.state === 'idle'; $('#jobMsg').textContent = (j.state === 'failed' ? 'Failed: ' : '') + j.message; $('#jobBar').style.width = (j.progress || 0) + '%';
+  $('#home').textContent = S.home;
+  if (!filled) {
+    $$('.tfSel').forEach(sel => sel.innerHTML = S.timeframes.map(t => `<option>${t}</option>`).join(''));
+    $('#strats').innerHTML = S.strategies.map(x => `<label class="cb" style="margin:0 12px 0 0"><input type="checkbox" data-st="${x}" ${st.strategies.includes(x) ? 'checked' : ''}> ${x}</label>`).join('');
+    $$('[data-k]').forEach(el => { const v = st[el.dataset.k]; if (el.type === 'checkbox') el.checked = !!v; else el.value = Array.isArray(v) ? v.join(', ') : (v ?? ''); });
+    $('#tTf').value = st.timeframe; filled = true;
+  }
+}
+async function load() { try { S = await api('/api/status'); render(); } catch (e) { $('#runPill').textContent = 'Offline'; } }
+act($('#bStart'), '/api/start', {}); act($('#bStop'), '/api/stop', {});
+act($('#bCheck'), '/api/check', {});
+act($('#bSafe'), '/api/setup', {}, r => toast('Safe setup applied. ' + (r.notes || []).join('; ')));
+act($('#bGuard'), '/api/guard_reset', {});
+$('#bReset').onclick = async () => { if (!confirm('Start a fresh paper account? The trade history is cleared.')) return; try { await api('/api/reset', { confirmed: true }); load(); } catch (e) { toast(e.message, 1); } };
+act($('#bLearn'), '/api/learn', {}); act($('#bReview'), '/api/review', {});
+const tparams = () => ({ symbols: $('#tSym').value || null, bars: $('#tBars').value, timeframe: $('#tTf').value });
+act($('#bBack'), '/api/backtest', tparams); act($('#bTune'), '/api/tune', tparams);
+$('#bSave').onclick = async () => {
+  const b = {}; $$('[data-k]').forEach(el => b[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value);
+  b.strategies = $$('[data-st]').filter(x => x.checked).map(x => x.dataset.st);
+  try { await api('/api/settings', b); filled = false; toast('Saved'); load(); } catch (e) { toast(e.message, 1); }
+};
+load(); setInterval(load, 3000);
+</script></body></html>

@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.venv/
+# never commit personal data
+settings.json
+paper.json
+reports.json
+knowledge.json
+news.json

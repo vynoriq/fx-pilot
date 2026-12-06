@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vynoriq-fx-pilot"
+version = "0.1.0"
+description = "Forex paper-trading bot with backtests, out-of-sample auto-tune and strict risk guards. Never sends a real order."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+dependencies = []
+keywords = ["forex", "paper trading", "backtest", "metatrader5", "risk management", "trading bot"]
+
+[project.optional-dependencies]
+mt5 = ["MetaTrader5"]
+
+[project.urls]
+Homepage = "https://vynoriq.com"
+Source = "https://github.com/vynoriq/fx-pilot"
+
+[project.scripts]
+fxpilot = "fxpilot.__main__:main"
+
+[tool.setuptools]
+packages = ["fxpilot"]
+
+[tool.setuptools.package-data]
+fxpilot = ["web/*"]
