@@ -2,6 +2,13 @@
 
 > 🌐 **More free tools and Windows software at [vynoriq.com](https://vynoriq.com)**: [Free tools](https://vynoriq.com/tools/) · [Toolbox](https://vynoriq.com/tools/all/) · [Software](https://vynoriq.com/software/)
 
+## In short
+
+- **What it does:** A forex paper-trading bot: backtests, out-of-sample auto-tune and strict risk guards, on MetaTrader 5 prices or a demo market.
+- **Why use it:** Test trading ideas safely. It never sends a real order, so no real money is ever at risk.
+- **Price:** Free. More free tools and software at [vynoriq.com](https://vynoriq.com).
+
+
 **A forex paper-trading bot with real backtests, out-of-sample auto-tune and strict risk guards. Free, open source, and it runs on your own computer.**
 
 FX Pilot reads prices from your own MetaTrader 5 terminal (demo or real login), or from a built-in demo market. It trades **on paper only**: every order is simulated in a local ledger. The program has no code that can send an order to a broker.
