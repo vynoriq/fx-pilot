@@ -1,5 +1,7 @@
 # Vynoriq FX Pilot
 
+> 🌐 **More free tools and Windows software at [vynoriq.com](https://vynoriq.com)**: [Free tools](https://vynoriq.com/tools/) · [Toolbox](https://vynoriq.com/tools/all/) · [Software](https://vynoriq.com/software/)
+
 **A forex paper-trading bot with real backtests, out-of-sample auto-tune and strict risk guards. Free, open source, and it runs on your own computer.**
 
 FX Pilot reads prices from your own MetaTrader 5 terminal (demo or real login), or from a built-in demo market. It trades **on paper only**: every order is simulated in a local ledger. The program has no code that can send an order to a broker.
@@ -100,3 +102,11 @@ python -m unittest discover -s tests -v    # standard library only; no MetaTrade
 MIT. MetaTrader 5 and its Python package belong to MetaQuotes and are installed separately under their own terms. The default news calendar is a public third-party feed. Check its terms before heavy use, or set your own `news_url` in `settings.json`.
 
 Made by [Vynoriq](https://vynoriq.com). More free tools: [github.com/vynoriq](https://github.com/vynoriq).
+
+## More from Vynoriq
+
+🌐 **Visit [vynoriq.com](https://vynoriq.com)** for more free tools and software, all free to start and with no sign-up:
+
+- **[Free browser tools](https://vynoriq.com/tools/)**: PDF, images, video, Urdu, construction calculators. Everything runs in your browser and nothing is uploaded.
+- **[Toolbox](https://vynoriq.com/tools/all/)**: hundreds of small tools in one place.
+- **[Windows software](https://vynoriq.com/software/)**: Planner Pro, Commercial, DocControl, ShowMe, Dub, Enhance and more.
